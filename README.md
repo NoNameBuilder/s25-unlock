@@ -168,6 +168,11 @@ Your phone stays unlocked only as long as the older bootloader lies in `toolsfv`
 
 Everything else is as free as on any unlocked phone: recoveries, kernels, root, whole systems. `boot`, `init_boot`, `vendor_boot`, `recovery`, `vbmeta`, `super` and the data don't touch the lock.
 
+## What's next
+
+- **[OrangeFox](https://github.com/rabaimor/s24u-orangefox/releases/latest),** a recovery of your own, ready to flash. A good first thing to install: it locks the bootloader's partitions against writing before it starts, `toolsfv` first, so a wrong zip can't overwrite what keeps your phone unlocked. Only in Download mode nothing protects you, so never flash a `BL` file there.
+- **[Android 18](https://github.com/rabaimor/s24u-android),** straight from Google, with root. A recipe you build yourself on Linux. The camera isn't good yet.
+
 ## If something else shows
 
 | You see | What you do |
