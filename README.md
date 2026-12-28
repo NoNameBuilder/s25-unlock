@@ -11,7 +11,7 @@ December 2026's build already closes this way; a coming one can close it for goo
 
 - Everything on the phone is erased by the unlock in step 5.
 - Knox's warranty bit turns to 1 for good with the first file Samsung didn't sign, and Samsung's payments and Secure Folder go with it. Samsung may refuse its warranty, and banking apps the phone.
-- No Samsung update afterwards: one update locks the phone and erases it.
+- No Samsung updates afterwards. The phone says so itself at every start.
 - **At one single moment the phone can die for good: the write in step 4, which counts from the next start on.** If the phone hangs there, it has no Android and no Download mode, and only Samsung's service could help. The very file you will write has run on one phone, mine.
 
 **Can yours do it?** If it's an SM-S928B, following the exact same steps I took should get you to the finish line too.
@@ -23,7 +23,7 @@ On an SM-S928B, the build number ends in something like `S928BXXS6DZG1`, and the
 - 4: you can still go down to One UI 7 and unlock Samsung's own way, so you don't need this.
 - 7: this way is closed.
 
-To ask, use [this thread](https://github.com/keyarr/oems24-audit/issues/10), "the issue" below. It holds the full account too.
+To ask, use [this thread](https://github.com/keyarr/oems24-audit/issues/10), "the issue" below, which holds the full account too, or [the one on XDA](https://xdaforums.com/t/guide-how-to-unlock-the-bootloader-of-a-galaxy-s24-ultra-sm-s928b-already-updated-to-one-ui-8-5.4815382/).
 
 ## Step 0. The same start as mine
 
@@ -151,12 +151,22 @@ This erases the phone.
 
 ## Step 6. The first start
 
-My phone needed three starts before one stayed up. Every start now warns that the phone is unlocked, and goes on after about 9 seconds.
-
-**Skip Wi-Fi and SIM card in the setup, and first of all switch both automatic updates off:** one update locks the phone and erases it.
-**So does** any package of Samsung's with a `BL` file, step 0 among them; anything written into `toolsfv` or another of the bootloader's partitions, where a broken file even kills the phone; and on Download mode's warning screen a long press of Volume up, then yes.
+My phone needed three starts before one stayed up. Every start now warns that the phone is unlocked, says that it won't get software updates any more, and goes on after about 9 seconds.
+So Samsung's updates shouldn't come by themselves again. Switching both automatic updates off once more costs two taps, so do it anyway.
 
 Developer options shows "OEM unlocking" greyed out, with "Bootloader is already unlocked". You are done.
+
+## WHAT TO WATCH OUT FOR AFTERWARDS
+
+After most unlocks you can flash whatever you like. **Here there is one thing you must never do: bring a newer bootloader back.**
+
+Your phone stays unlocked only as long as the older bootloader lies in `toolsfv`. Once that is overwritten, the phone's own, newer bootloader starts again. By its code it locks the phone by itself and **erases everything on it**, and you'd have to start over from step 0. If what you flashed was December's or newer, it may not open again at all. (Read in the code. Nobody has tried it, and you don't want to be the first.)
+
+- **Never flash a Samsung package with its `BL` file,** step 0's among them, and no zip or script that brings a bootloader along.
+- **Never write to `toolsfv`** or to another partition of the bootloader. A broken file in `toolsfv` is worse than a lock: the phone doesn't start at all any more.
+- **On Download mode's warning screen, press Volume up only short.** Held long, it offers to lock the phone, and that erases it too.
+
+Everything else is as free as on any unlocked phone: recoveries, kernels, root, whole systems. `boot`, `init_boot`, `vendor_boot`, `recovery`, `vbmeta`, `super` and the data don't touch the lock.
 
 ## If something else shows
 
