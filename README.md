@@ -82,12 +82,12 @@ adb push phone.sh /data/local/tmp/
 
 ## Step 2. Root
 
-Any root that gives adb's shell (uid 2000, `com.android.shell`) root access is fine.
+Any root that gives adb's shell (uid 2000, `com.android.shell`) root access is fine. **If you have one that you know is safe and that works fully offline, use that instead of mine.**
 
 I used [Root My Galaxy](https://github.com/BuSung-dev/Root-My-Galaxy-Payloads), and I know it works on this exact firmware. I'm not a big fan of it, though:
 
-- It pulls its payload from the internet every single time, needlessly, which is a recipe for disaster.
-- It's unstable. About 4 out of 5 times the kernel panics and the phone restarts. Don't worry if that happens, just keep trying until it works.
+- It throws its payload away right after loading it and forces you to pull it from the internet again every time. So it's one compromised repo away from loading something malicious onto everyone's phone.
+- It's unstable. About 4 out of 5 times the kernel panics and the phone restarts. Don't worry if that happens, just keep trying until it works. Once it had worked, my phone stayed stable until the next restart.
 
 I'll update this step once a better solution is out.
 
