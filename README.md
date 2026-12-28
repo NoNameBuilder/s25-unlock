@@ -14,7 +14,10 @@ December 2026's build already closes this way; a coming one can close it for goo
 - No Samsung update afterwards: one update locks the phone and erases it.
 - **At one single moment the phone can die for good: the write in step 4, which counts from the next start on.** If the phone hangs there, it has no Android and no Download mode, and only Samsung's service could help. The very file you will write has run on one phone, mine.
 
-**Can yours do it?** It must be an SM-S928B. Its build number ends in something like `S928BXXS6DZG1`, and the number after `S928BXXS` or `S928BXXU` is the binary version, which only goes up:
+**Can yours do it?** If it's an SM-S928B, following the exact same steps I took should get you to the finish line too.
+For other Qualcomm Samsungs that can still go down to a firmware from before December 2026, I hope more guides on the same idea will follow soon. A Galaxy Z Fold 6 [already made it](https://github.com/plomens/fold6-toolsfv-unlock), within a day of mine. I haven't looked into how far this could spread, so if you have one of those, there's a real chance, just not with the files here: they only fit the SM-S928B.
+
+On an SM-S928B, the build number ends in something like `S928BXXS6DZG1`, and the number after `S928BXXS` or `S928BXXU` is the binary version, which only goes up:
 
 - 5 or 6: go on. Whether the phone takes step 0 is the whole test.
 - 4: you can still go down to One UI 7 and unlock Samsung's own way, so you don't need this.
