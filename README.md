@@ -16,7 +16,7 @@ December 2026's build already closes this way; a coming one can close it for goo
 
 **Can yours do it?** It must be an SM-S928B. Its build number ends in something like `S928BXXS6DZG1`, and the number after `S928BXXS` or `S928BXXU` is the binary version, which only goes up:
 
-- 5 or 6: go on. Whether Odin takes step 0 is the whole test.
+- 5 or 6: go on. Whether the phone takes step 0 is the whole test.
 - 4: you can still go down to One UI 7 and unlock Samsung's own way, so you don't need this.
 - 7: this way is closed.
 
@@ -24,19 +24,30 @@ To ask, use [this thread](https://github.com/keyarr/oems24-audit/issues/10), "th
 
 ## Step 0. The same start as mine
 
-You flash the exact firmware I used, whole: DZG1, One UI 8.5 of July 2026.
-You need a Windows computer with:
+You flash the exact firmware I used: DZG1, One UI 8.5 of July 2026. You need:
 
-- Odin, which flashes Samsung's firmware. Samsung doesn't publish it; look on XDA's forum.
-- [Samsung's USB driver](https://developer.samsung.com/android-usb-driver).
-- The package `S928BXXS6DZG1`, region EUX, about 19 GB, from a site that keeps Samsung's packages, such as [samfw.com](https://samfw.com/firmware/SM-S928B/EUX).
-- The package of the build your phone is on now, in case Odin refuses this one.
+- The package `S928BXXS6DZG1`, region EUX, about 19 GB, from a site that keeps Samsung's packages, such as [samfw.com](https://samfw.com/firmware/SM-S928B/EUX), unzipped.
+- The package of the build your phone is on now, in case DZG1 is refused.
+- On Linux, [`odin4` 7.3.1](https://github.com/Llucs/odin4/releases/tag/v7.3.1), which is what I used. On Windows, Odin and [Samsung's USB driver](https://developer.samsung.com/android-usb-driver); Samsung doesn't publish Odin, look on XDA's forum.
 
 1. Save what you want to keep, off the phone: files, apps, sign-in codes. The unlock erases everything.
 2. On the phone, take your Google and Samsung accounts off, or the setup after the unlock asks for them. Set the screen lock to None, or newer builds refuse Download mode, on a blue screen with `[Reboot Device - D2]`. Switch Auto Blocker off (Settings, Security and privacy), or Download mode takes nothing.
 3. Switch the phone off. Hold both volume keys and plug in the cable from the computer, until a warning screen shows. Press Volume up once, short: this is Download mode.
-4. Odin now shows `COM` and a number. Put the package's files into their slots: `BL_`, `AP_`, `CP_`, and for CSC the one that begins with **`HOME_CSC_`**: it keeps your data, as on my phone. Only from a later build than DZG1 take `CSC_`, which erases the phone, since an older system rarely starts on a newer one's data. A flash that breaks off leaves no Android until a whole one goes through, so once you press Start, leave the cable alone.
-5. It must end in `PASS!`, and the phone starts. Its build number must now be DZG1's.
+4. Flash the package. A flash that breaks off leaves no Android until a whole one goes through, so once it has begun, leave the cable alone.
+
+   **On Linux.** `odin4` writes everything it is given, your data too, so the first line leaves out the three files that would wipe it. `bsdtar` comes with `libarchive`, on Debian and Ubuntu `libarchive-tools`. `TMPDIR` is where `odin4` unpacks 12 GB on its way, so run both lines in a folder with 30 GB free, the one with the package's files:
+
+   ```sh
+   bsdtar -cf AP_nowipe.tar --exclude userdata.img.lz4 --exclude persist.img.lz4 --exclude misc.bin.lz4 @"$(ls AP_S928B*.md5)"
+   sudo TMPDIR="$PWD" odin4 --allow-unknown --verbose --reboot -b BL_*.md5 -a AP_nowipe.tar -c CP_*.md5 -s HOME_CSC_*.md5
+   ```
+
+   It must end in `Flashing completed successfully.`
+
+   **On Windows.** Odin shows `COM` and a number. Put the package's files into their slots: `BL_`, `AP_`, `CP_`, and for CSC the one that begins with `HOME_CSC_`, which keeps your data. Start. It must end in `PASS!`.
+
+   Only from a later build than DZG1, give it the whole `AP_` file and `CSC_` in place of `HOME_CSC_`. That erases the phone, since an older system rarely starts on a newer one's data.
+5. The phone starts. Its build number must now be DZG1's.
 6. Then, before anything else (after an erase, skip Wi-Fi, SIM card, accounts and the screen lock in the setup first):
    - both automatic updates off, as above;
    - Auto Blocker on once and off again, and its option "Turn on automatically" the same, or it comes back by itself after 30 minutes;
@@ -45,40 +56,44 @@ You need a Windows computer with:
 
    Now switch Wi-Fi on; mine was online too. Keep the phone with you: it has no lock until the unlock is done.
 
-If Odin refuses DZG1, flash your own build's package the same way.
+If DZG1 is refused, flash your own build's package the same way.
 From a later build, One UI 9 among them, this is a step down that nobody has tried. **If you get there from December's build or a later one, please say so in the issue, so that everyone else knows.**
 
 **Keep DZG1's package: until the unlock, this flash is your way back.** It holds Samsung's own file for the one place this guide writes to.
 
 ## Step 1. On the computer
 
-You need [Python 3](https://www.python.org/downloads/), [Google's platform-tools](https://developer.android.com/tools/releases/platform-tools), which hold `adb`, and a second package, `S928BXXS4BYH2` (One UI 7), from the same place.
+You need Python 3, `adb` (`android-tools` on most Linux distributions, [Google's platform-tools](https://developer.android.com/tools/releases/platform-tools) elsewhere), and a second package, `S928BXXS4BYH2` (One UI 7), from the same place.
 
-Download this page's files (Code, Download ZIP). Put `make-file.py`, `phone.sh` and the BYH2 package into the platform-tools folder, type `cmd` into that folder's address bar, and in the window that opens:
+Download this page's files (Code, Download ZIP), put the BYH2 package beside them, and open a terminal in that folder. On Windows, type `py` in place of `python3`:
 
-```text
-py make-file.py your-BYH2-download.zip
+```sh
+python3 make-file.py your-BYH2-download.zip
 ```
 
 It must print `toolsfv-BYH2.bin: 741376 bytes` and a sha256 that begins with `39f35bd8`: the very file that ran on my phone. It makes no other.
 
 Then, the phone on the cable, and yes to its "Allow USB debugging?":
 
-```text
+```sh
 adb push toolsfv-BYH2.bin /data/local/tmp/
 adb push phone.sh /data/local/tmp/
 ```
 
 ## Step 2. Root
 
-**In the root app, and in the manager it brings, never press Install, Direct install, Flash or Patch.**
-They change what the phone starts from, and a locked phone doesn't start with that.
-One S24 Ultra on DZG1 no longer started after a one tap root and a restart ([report](https://github.com/soumarcelino/Samsung-D2-Hidden-OTP-QR-Gate-to-Download-Mode/issues/2), no cause named). The way out would be step 0 again.
+Any root that gives adb's shell (uid 2000, `com.android.shell`) root access is fine.
 
-Root with GhostLock, by one of its one tap apps; how is not part of this guide. A restart takes the root away, so do steps 2 to 4 in one go.
-In the root manager, allow "Shell" to be root. Then, in the window of step 1, open a root shell, for commands to the phone with every right:
+I used [Root My Galaxy](https://github.com/BuSung-dev/Root-My-Galaxy-Payloads), and I know it works on this exact firmware. I'm not a big fan of it, though:
 
-```text
+- It pulls its payload from the internet every single time, needlessly, which is a recipe for disaster.
+- It's unstable. About 4 out of 5 times the kernel panics and the phone restarts. Don't worry if that happens, just keep trying until it works.
+
+I'll update this step once a better solution is out.
+
+A restart takes the root away, so do steps 2 to 4 in one go. Then open a root shell, for commands to the phone with every right:
+
+```sh
 adb shell
 su
 ```
@@ -155,7 +170,7 @@ Developer options shows "OEM unlocking" greyed out, with "Bootloader is already 
 
 My phone was on DZG1 too, for the switch, for the write and for the unlock. What is different, so that nobody has gone this exact line yet:
 
-- You flash with Odin. I used `odin4`, on Linux.
+- On Windows you flash with Odin. I used `odin4` on Linux, patched to unpack while it sends, since my `/tmp` was too small; what reaches the phone is the same.
 - If you come from a later build, step 0 erases your phone. Mine kept its data.
 - Your phone has no screen lock at the unlock. Mine had one, and a bypass opened Download mode all the same. It opened with the lock off too, but no unlock was done so yet.
 - `phone.sh` makes your write. Another script made mine, with the same `dd` line; `phone.sh` has run on plain files on a computer, never on a phone.
@@ -186,7 +201,7 @@ Putting one of Samsung's own older bootloaders there, instead of a changed one, 
 - **keyarr**, for this audit, for confirming that mount in the S24's own files, address by address, and for being the first to repeat the unlock, on a second phone, with a file and tools of their own.
 - **plomens**, for carrying the unlock to a second model, the Galaxy Z Fold 6, with a file and scripts of their own.
 - **Schumacher20**, who showed in #7 that the hidden switch comes back once `ro.boot.other.locked` is changed in memory.
-- The makers of **GhostLock**, for the root everything started from.
+- The makers of **GhostLock**, for the root everything started from, and **BuSung-dev**, for Root My Galaxy, the app that brought it to my phone.
 - **Llucs**, for `odin4`, which carried every flash over the cable.
 - The **unicorn** project, whose emulator ran the rehearsals.
 
