@@ -102,11 +102,11 @@ Every line must say `ok` (the plain-file/sysfs skips only appear when testing on
 
 - model `SM-S931B`, bootloader `S931BXXUCDZIF`, build `S931BXXUCDZIF`;
 - `toolsfv` is a 2,097,152-byte block device named `toolsfv` and writable;
-- the partition holds Samsung's own S931B `toolsfv` (first `590336` bytes SHA-256 `e585b70e6b758a9da53e2dcc230c6fe14c44f6a2383d636b026bff4e492ac447`) or the new file already;
+- the partition holds Samsung's own S931B `toolsfv` (first `590336` bytes SHA-256 `fb3e5e5e90a3617cc545008f6c2eab97792f06401bb7914065f51cb721513b4e`) or the new file already;
 - `toolsfv-S5AYG2.bin` is 766,976 bytes with the pinned SHA-256;
 - OEM byte `01`, Knox Guard `Completed`, battery over 60 %, screen lock None, Auto Blocker off, no waiting OTA.
 
-The stock hash is from the S931B `toolsfv` dump here (`S931BXXUACZF1`). If the CZDIF phone's stock signer header differs, `look` will report `BAD`; do not force it.
+The stock hash is from the CZDIF BL package's `quest.fv`, the 590,336-byte file Samsung flashes to `toolsfv`.
 
 **The next command is the dangerous one.** It writes the older bootloader into `toolsfv`, a small partition the phone reads at its next start. Half a file there, or one that hangs, can leave a dead phone: once it has begun, no restart and no switching off before it says `WRITE GOOD`. If the unlock doesn't come afterwards, step 0's full firmware flash from Download mode is the way back (not tried from that state on an S931B).
 
