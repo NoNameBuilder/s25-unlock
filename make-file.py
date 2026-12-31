@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""make-file.py: the file that goes into toolsfv, made on any computer.
+"""make-file.py: the file that goes into toolsfv for Galaxy S25 (SM-S931B).
 
-One input, and it must be Samsung's own BYH2 bootloader:
+Adapted from rabaimor/s24u-unlock for the SM-S931B.  One input, and it must be
+Samsung's own S5AYG2 bootloader (One UI 7, July 2025):
 
-    python3 make-file.py  S928BXXS4BYH2...zip
-    python3 make-file.py  BL_S928BXXS4BYH2_..._MULTI_CERT.tar.md5
+    python3 make-file.py  BL_S931BXXS5AYG2_..._MULTI_CERT.tar.md5.zip
+    python3 make-file.py  BL_S931BXXS5AYG2_..._MULTI_CERT.tar.md5
     python3 make-file.py  abl.elf.lz4
     python3 make-file.py  abl.elf
 
-The output is toolsfv-BYH2.bin, in the folder you run it from.
+The output is toolsfv-S5AYG2.bin, in the folder you run it from.
 Nothing else is written, and nothing in your input is changed.
 
 What it does to Samsung's file, and nothing more:
 
-  abl.elf holds, at 0x1000, an outer volume that says it is 0x252000 bytes
+  abl.elf holds, at 0x1000, an outer volume that says it is 0x259000 bytes
   long.  The toolsfv partition is 0x200000 bytes, so the volume as shipped
   cannot lie in it, and the boot code refuses it cut short.  Most of that
   length is empty space behind the packed file.
@@ -26,10 +27,14 @@ What it does to Samsung's file, and nothing more:
   The packed part that holds the programs is untouched, equal to Samsung's by
   its hash.
 
-The result is written only if it is byte for byte the file that ran on the
-phone: 741,376 bytes, sha256
-39f35bd87824a86d390f4e885d3895a3f2c97e05b4b441b957d58f3556a21361.
+The result is written only if it is byte for byte the expected file:
+766,976 bytes, sha256
+4a8b142e4282e71847ceece702a87198a727a2c629e5ee8f22f9c5e56b469e69.
 Anything else ends in a plain message and no file.
+
+CZDIF (One UI 9, current S931B bootloader) is intentionally NOT accepted as
+the donor; it is the bootloader the phone already has.  S5AYG2 is the older
+One UI 7 donor with the unlock screen.
 
 Python 3, standard library only.  Linux and Windows.
 """
@@ -43,19 +48,19 @@ import uuid
 import zipfile
 import zlib
 
-# The one bootloader this makes: BYH2, One UI 7 of August 2025.
-ABL_SHA = 'b9084659255cd7a3fc5f2fe423fd49984e43ae9c5d87254998f53fc9bbe04428'
-ABL_SIZE = 2441528
+# The donor bootloader this makes: S5AYG2, One UI 7 (July 2025).
+ABL_SHA = 'b8c48e68f37ce3a1d33c28566d270ec4ddd41501b72538b4f8b43d72bfe03a36'
+ABL_SIZE = 2470200
 
 # Its outer volume, which lies at 0x1000 in abl.elf.
 VOL_AT = 0x1000
-VOL_LEN = 0x252000
-VOL_SHA = '2ed16f5ba2bfb6bfa32688ea00c8fc30171f985161458ce13e02c95e754ab58c'
+VOL_LEN = 0x259000
+VOL_SHA = 'a45650773a39962a3fd855a6d90dcff218a9cd8fd3ee9a393df9dd389dd2bec3'
 
-# The file that ran, and the only one written.
-OUT_NAME = 'toolsfv-BYH2.bin'
-OUT_SHA = '39f35bd87824a86d390f4e885d3895a3f2c97e05b4b441b957d58f3556a21361'
-OUT_SIZE = 741376
+# The file that is written, and the only one accepted.
+OUT_NAME = 'toolsfv-S5AYG2.bin'
+OUT_SHA = '4a8b142e4282e71847ceece702a87198a727a2c629e5ee8f22f9c5e56b469e69'
+OUT_SIZE = 766976
 
 BLOCK = 0x200
 FRESH = uuid.UUID('5d1c3a52-7e0b-4c0e-9a41-2f6b8d93c417')  # a name nothing in the boot code asks for
@@ -232,7 +237,7 @@ def load_abl(path):
             die('that is not an lz4 file, so it holds no abl.elf')
     if len(abl) != ABL_SIZE or hashlib.sha256(abl).hexdigest() != ABL_SHA:
         die('that is not the abl.elf this makes.\n'
-            'It must be Samsung\'s own BYH2, One UI 7 of August 2025: %d bytes, sha256 %s.\n'
+            'It must be Samsung\'s own S5AYG2 for SM-S931B, One UI 7 (July 2025): %d bytes, sha256 %s.\n'
             'Got %d bytes, sha256 %s.'
             % (ABL_SIZE, ABL_SHA, len(abl), hashlib.sha256(abl).hexdigest()))
     return abl
@@ -281,12 +286,12 @@ def main(argv):
     abl = load_abl(argv[1])
     vol = abl[VOL_AT:VOL_AT + VOL_LEN]
     if hashlib.sha256(vol).hexdigest() != VOL_SHA:
-        die('the volume at 0x%x is not BYH2\'s: sha256 %s' % (VOL_AT, hashlib.sha256(vol).hexdigest()))
+        die('the volume at 0x%x is not S5AYG2\'s: sha256 %s' % (VOL_AT, hashlib.sha256(vol).hexdigest()))
 
     out, src, end = make_file(vol)
     got = hashlib.sha256(out).hexdigest()
     if len(out) != OUT_SIZE or got != OUT_SHA:
-        die('the result is not the file that ran.\n'
+        die('the result is not the expected S931B file.\n'
             'It must be %d bytes, sha256 %s.\n'
             'Got %d bytes, sha256 %s.  Nothing was written.'
             % (OUT_SIZE, OUT_SHA, len(out), got))

@@ -27,7 +27,7 @@
 
 TOOLS_FV=${TOOLS_FV:-/dev/block/by-name/toolsfv}
 PERSISTENT=${PERSISTENT:-/dev/block/by-name/persistent}
-NEW_FILE=${NEW_FILE:-/data/local/tmp/toolsfv-BYH2.bin}
+NEW_FILE=${NEW_FILE:-/data/local/tmp/toolsfv-S5AYG2.bin}
 SAVE_DIR=${SAVE_DIR:-/sdcard}
 SYSFS=${SYSFS:-/sys/class/block}
 # Two more, for trying this on plain files: the sysfs name of the partition,
@@ -36,14 +36,14 @@ PART_DEV=${PART_DEV:-}
 UPDATE_ROOT=${UPDATE_ROOT:-}
 ENDS=$SAVE_DIR/toolsfv-ends.txt
 
-MODEL=SM-S928B
-BOOTLOADER=S928BXXS6DZG1
+MODEL=SM-S931B
+BOOTLOADER=S931BXXUCDZIF
 PARTNAME=toolsfv
 SECTORS=4096
-NEW_SIZE=741376
-NEW_SHA=39f35bd87824a86d390f4e885d3895a3f2c97e05b4b441b957d58f3556a21361
+NEW_SIZE=766976
+NEW_SHA=4a8b142e4282e71847ceece702a87198a727a2c629e5ee8f22f9c5e56b469e69
 STOCK_SIZE=590336
-STOCK_SHA=1a2d8bd1164b278585b9014ecd9e3d5d93c14b6ee11be06e94701b4308dd5648
+STOCK_SHA=e585b70e6b758a9da53e2dcc230c6fe14c44f6a2383d636b026bff4e492ac447
 # The whole partition: 4096 sectors of 512 bytes.
 PART_BYTES=2097152
 
@@ -346,7 +346,7 @@ write() {
 
   say "the write at $(date '+%F %T')"
   note 'WRITE BEGUN: if no other line follows this one, it has not ended'
-  dd if="$NEW_FILE" of="$TOOLS_FV" bs=4096 count=181 conv=notrunc,fsync 2>&1
+  dd if="$NEW_FILE" of="$TOOLS_FV" bs=4096 count=188 conv=notrunc,fsync 2>&1
   rc=$?
   say "dd exit $rc"
 
