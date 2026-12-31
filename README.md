@@ -5,7 +5,7 @@ This is an **SM-S931B adaptation** of [rabaimor/s24u-unlock](https://github.com/
 For this adaptation:
 
 - **Current phone bootloader:** `S931BXXUCDZIF` (One UI 9, September 2026) — the bootloader the phone already has.
-- **Donor bootloader:** `S931BXXS5AYG2` (One UI 7, July 2025) — the older bootloader `make-file.sh` turns into `toolsfv-S5AYG2.bin`.
+- **Donor bootloader:** `S931BXXS5AYG2` (One UI 7, July 2025) — the older bootloader `make-file.py` turns into `toolsfv-S5AYG2.bin`.
 
 > **Not hardware-tested on SM-S931B.** The original S24U method ran on an SM-S928B. This S931B adaptation was checked structurally (the S5AYG2 QcomBds `toolsfv` load path is present, the outer volume repacks cleanly, and the generated file hashes match), but nobody has booted this file on an S931B yet. Treat it as experimental until a real S931B run is reported.
 
@@ -22,7 +22,7 @@ For this adaptation:
 
 It must be an **SM-S931B** on **`S931BXXUCDZIF`** with root access. `phone.sh look` checks the model, bootloader and build exactly; if your phone is on another build, it will stop and say what it found. Do not edit the checks to force it through.
 
-The donor must be **`S931BXXS5AYG2`**. The current `CZDIF` bootloader is intentionally rejected by `make-file.sh`; it is the bootloader the phone already has, not the older donor.
+The donor must be **`S931BXXS5AYG2`**. The current `CZDIF` bootloader is intentionally rejected by `make-file.py`; it is the bootloader the phone already has, not the older donor.
 
 ## Step 0. Current firmware and a way back
 
@@ -38,10 +38,10 @@ Before Download mode:
 
 ## Step 1. On the computer
 
-You need standard CLI tools (`unzip`, `tar`, `lz4`, `dd`, `sha256sum`, `cmp`), `adb` (`android-tools` on most Linux distributions, or Google's platform-tools), and the S5AYG2 BL package. On Debian/Ubuntu, `lz4` comes from the `lz4` package:
+You need Python 3, `adb` (`android-tools` on most Linux distributions, or Google's platform-tools), and the S5AYG2 BL package:
 
 ```sh
-sh make-file.sh /path/to/BL_S931BXXS5AYG2_S931BXXS5AYG2_MQB98971087_REV00_user_low_ship_MULTI_CERT.tar.md5.zip
+python3 make-file.py /path/to/BL_S931BXXS5AYG2_S931BXXS5AYG2_MQB98971087_REV00_user_low_ship_MULTI_CERT.tar.md5.zip
 ```
 
 It must print:
@@ -163,7 +163,7 @@ Everything else is as free as on any unlocked phone: recoveries, kernels, root, 
 
 At every start the phone's boot code opens `toolsfv`, a partition for test tools, before it loads the bootloader. It checks the shape of what lies there, never who signed it, and starts a bootloader it finds in place of the phone's own. The binary version stands in the signed file around a bootloader, not in the part that goes in here, so an older one can run.
 
-The file is **S5AYG2's** bootloader (One UI 7), which still leads to the unlock screen. `make-file.sh` changes 22 bytes of its packaging; the programs inside stay Samsung's, byte for byte.
+The file is **S5AYG2's** bootloader (One UI 7), which still leads to the unlock screen. `make-file.py` changes 22 bytes of its packaging; the programs inside stay Samsung's, byte for byte.
 
 - S5AYG2 ABL: 2,470,200 bytes, SHA-256 `b8c48e68f37ce3a1d33c28566d270ec4ddd41501b72538b4f8b43d72bfe03a36`
 - Outer volume at `0x1000`: `0x259000` bytes, SHA-256 `a45650773a39962a3fd855a6d90dcff218a9cd8fd3ee9a393df9dd389dd2bec3`
